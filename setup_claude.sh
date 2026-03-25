@@ -7,16 +7,46 @@ echo "Claude Code 自动安装和配置脚本"
 echo "========================================="
 echo ""
 
-# 检查 Node.js 和 npm
+# 检查并安装 Node.js 和 npm
 echo "检查环境..."
+
+# 检查是否有 Node.js
 if ! command -v node &> /dev/null; then
-    echo "❌ Node.js 未安装，请先安装 Node.js"
-    exit 1
+    echo "⚠ Node.js 未安装，正在安装..."
+
+    # 检查包管理器
+    if command -v apt-get &> /dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y nodejs npm
+    elif command -v brew &> /dev/null; then
+        brew install node
+    elif command -v yum &> /dev/null; then
+        sudo yum install -y nodejs npm
+    elif command -v pacman &> /dev/null; then
+        sudo pacman -S nodejs npm
+    else
+        echo "❌ 无法自动安装 Node.js，请先手动安装"
+        exit 1
+    fi
 fi
 
+# 检查是否有 npm
 if ! command -v npm &> /dev/null; then
-    echo "❌ npm 未安装，请先安装 npm"
-    exit 1
+    echo "⚠ npm 未安装，正在安装..."
+
+    if command -v apt-get &> /dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y npm
+    elif command -v brew &> /dev/null; then
+        brew install npm
+    elif command -v yum &> /dev/null; then
+        sudo yum install -y npm
+    elif command -v pacman &> /dev/null; then
+        sudo pacman -S npm
+    else
+        echo "❌ 无法自动安装 npm，请先手动安装"
+        exit 1
+    fi
 fi
 
 echo "✓ Node.js 版本: $(node -v)"
